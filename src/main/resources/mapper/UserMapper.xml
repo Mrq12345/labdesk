@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.labdesk.mapper.UserMapper">
+
+  <select id="findByUsername" resultType="dev.labdesk.entity.LabUser">
+    SELECT id, username, password, role FROM lab_user WHERE username = #{username}
+  </select>
+  <select id="findById" resultType="dev.labdesk.entity.LabUser">
+    SELECT id, username, password, role FROM lab_user WHERE id = #{id}
+  </select>
+  <insert id="seed">
+    INSERT IGNORE INTO lab_user (id, username, password, role)
+    VALUES (#{row.id}, #{row.username}, #{row.password}, #{row.role})
+  </insert>
+</mapper>

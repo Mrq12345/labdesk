@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LabDesk · 实验室工作台</title>
+  <style>
+    :root{color-scheme:light;--ink:#162d2b;--muted:#506963;--line:#dce6e0;--brand:#14664f;--paper:#fff;--back:#f3f7f4}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--back);color:var(--ink);font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+    header{background:#153730;color:#fff;padding:16px max(24px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+    header strong{font-size:20px;white-space:nowrap;letter-spacing:.03em}
+    header aside{display:flex;gap:12px;align-items:center}
+    main{max-width:1168px;margin:0 auto;padding:32px 24px 56px}
+    h1,h2,h3,p{margin:0 0 10px}h1{font-size:32px;line-height:1.2}h2{font-size:21px}
+    .muted{color:var(--muted)}.intro{margin-bottom:20px}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:18px}
+    #login-card{max-width:440px} #workspace[hidden], [hidden]{display:none!important}
+    .row{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:12px 0}
+    .row label{flex:1;min-width:155px}.row .wide{min-width:240px}
+    label{display:block;color:var(--muted);font-size:13px}
+    input,select,textarea,button{font:inherit}input,select,textarea{display:block;width:100%;border:1px solid #bdcfc5;border-radius:8px;padding:8px 10px;color:var(--ink);background:#fff;margin-top:4px}
+    textarea{min-height:78px;resize:vertical}
+    button{background:var(--brand);color:#fff;border:1px solid transparent;border-radius:8px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+    button.quiet{background:#ecf4ef;color:var(--ink);border-color:var(--line)}
+    button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #4a9b81;outline-offset:2px}
+    nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+    nav button{background:transparent;color:var(--muted);border-color:var(--line)}
+    nav button[aria-selected="true"]{background:#dfeee5;color:#104a36;border-color:#bad7c5;font-weight:700}
+    .scroll{overflow:auto}table{width:100%;border-collapse:collapse;margin:10px 0 0;font-size:14px}
+    th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:middle}
+    th{background:#eff5f1;color:#34574d;font-weight:600;white-space:nowrap}
+    td button{margin:3px}td input{min-width:145px}
+    #status{min-height:1.7em;margin-bottom:12px;color:var(--muted)}#status.error{color:#a02e24}
+    .output{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef5f1;border-radius:8px;padding:12px;margin:14px 0 0;font:inherit}
+    .chat-line{border-left:3px solid #82ae9c;padding:6px 12px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+    form>label{margin:12px 0}details summary{cursor:pointer;color:var(--brand)}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+    @media(max-width:560px){main{padding:24px 14px}header{padding:12px 14px}.card{padding:15px}h1{font-size:27px}}
+  </style>
+</head>
+<body>
+  <header><strong>LabDesk</strong><aside><span id="identity"></span><button id="logout" class="quiet" hidden>退出</button></aside></header>
+  <main>
+    <div class="intro"><h1>实验室工作台</h1><p class="muted">预约实验设备，跟进故障工单，查询使用规则。</p></div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <section id="login-card" class="card">
+      <h2>登录</h2>
+      <form id="login-form">
+        <label>用户名<input id="username" autocomplete="username" required maxlength="64"></label>
+        <label>密码<input id="password" type="password" autocomplete="current-password" required maxlength="72"></label>
+        <button>进入工作台</button>
+      </form>
+    </section>
+    <div id="workspace" hidden>
+      <nav aria-label="业务模块">
+        <button data-tab="bookings" aria-selected="true">设备预约</button>
+        <button data-tab="tickets" aria-selected="false">故障工单</button>
+        <button data-tab="knowledge" aria-selected="false">知识问答</button>
+        <button data-tab="agent" aria-selected="false">预约助手</button>
+        <button id="admin-nav" data-tab="devices" aria-selected="false" hidden>设备管理</button>
+      </nav>
+      <section class="card" data-panel="bookings">
+        <h2>设备预约</h2>
+        <form id="book-form" class="row">
+          <label>设备<select id="booking-device" required></select></label>
+          <label>开始（北京时间）<input id="start" type="datetime-local" step="1" required></label>
+          <label>结束（北京时间）<input id="end" type="datetime-local" step="1" required></label>
+          <button>提交预约</button>
+        </form>
+        <h3 id="booking-label">我的预约</h3>
+        <div class="scroll"><table><thead><tr><th>设备</th><th>开始</th><th>结束</th><th>状态</th><th>操作</th></tr></thead><tbody id="booking-list"></tbody></table></div>
+      </section>
+      <section class="card" data-panel="tickets" hidden>
+        <h2>故障工单</h2>
+        <form id="ticket-form">
+          <div class="row"><label>设备<select id="ticket-device" required></select></label><label class="wide">标题<input id="ticket-title" maxlength="100" required></label></div>
+          <label>故障现象<textarea id="ticket-description" maxlength="4000" required></textarea></label>
+          <button>创建工单</button>
+        </form>
+        <div class="scroll"><table><thead><tr><th>设备</th><th>标题</th><th>状态</th><th>操作</th></tr></thead><tbody id="ticket-list"></tbody></table></div>
+        <div id="timeline" class="output" hidden></div>
+      </section>
+      <section class="card" data-panel="knowledge" hidden>
+        <h2>知识问答</h2>
+        <form id="knowledge-form" class="row"><label class="wide">问题<input id="question" maxlength="1000" required placeholder="例如：预约取消后时段是否释放？"></label><button>查询资料</button></form>
+        <div id="knowledge-output" class="output" hidden></div>
+      </section>
+      <section class="card" data-panel="agent" hidden>
+        <h2>预约助手</h2><p id="agent-status" class="muted"></p>
+        <div id="chat-history"></div>
+        <form id="chat-form" class="row"><label class="wide">消息<input id="message" maxlength="1000" required placeholder="例如：查询我最近的预约"></label><button>发送</button><button id="clear-chat" type="button" class="quiet">清空</button></form>
+      </section>
+      <section class="card" data-panel="devices" hidden>
+        <h2>设备管理</h2>
+        <form id="device-form" class="row"><label>设备名称<input id="device-name" maxlength="100" required></label><button>新增设备</button></form>
+        <div class="scroll"><table><thead><tr><th>编号</th><th>名称</th><th>状态</th><th>操作</th></tr></thead><tbody id="device-list"></tbody></table></div>
+      </section>
+    </div>
+  </main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const next = {OPEN:["ACCEPTED","受理"],ACCEPTED:["PROCESSING","开始处理"],PROCESSING:["RESOLVED","标记解决"],RESOLVED:["CLOSED","关闭"]};
+const labels = {CONFIRMED:"已预约",CANCELLED:"已取消",OPEN:"待受理",ACCEPTED:"已受理",PROCESSING:"处理中",RESOLVED:"已解决",CLOSED:"已关闭"};
+let session = null;
+let authEpoch = 0;
+let agentEpoch = 0;
+let history = [];
+
+function status(message, error = false) {
+  $("status").textContent = message;
+  $("status").classList.toggle("error", error);
+}
+async function api(path, data, headers = {}) {
+  const method = data === undefined ? "GET" : "POST";
+  const captured = session;
+  const response = await fetch("/api" + path, {
+    method, headers:{...(captured ? {Authorization:"Bearer " + captured.token} : {}), "Content-Type":"application/json", ...headers},
+    body:data === undefined ? undefined : JSON.stringify(data)
+  });
+  const value = await response.json();
+  if(!response.ok) {
+    if(response.status === 401 && captured && captured === session) reset();
+    throw new Error(value.message || "请求失败（" + response.status + "）");
+  }
+  return value;
+}
+function show(tab) {
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected",String(b.dataset.tab === tab)));
+  document.querySelectorAll("[data-panel]").forEach(panel => { panel.hidden = panel.dataset.panel !== tab; });
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click",() => show(b.dataset.tab)));
+function clearChat() {
+  agentEpoch++;
+  history = [];
+  $("chat-history").replaceChildren();
+  $("message").value = "";
+}
+function reset() {
+  session = null;
+  authEpoch++;
+  clearChat();
+  ["booking-list","ticket-list","device-list","booking-device","ticket-device","timeline","knowledge-output"].forEach(id => $(id).replaceChildren());
+  $("timeline").hidden = $("knowledge-output").hidden = true;
+  $("workspace").hidden = $("logout").hidden = true;
+  $("login-card").hidden = false;
+  $("identity").textContent = "";
+  $("password").value = "";
+}
+function bindForm(id, handler) {
+  $(id).addEventListener("submit",async event => {
+    event.preventDefault();
+    const button = event.submitter || $(id).querySelector("button");
+    const epoch = authEpoch;
+    button.disabled = true;
+    status("");
+    try { await handler(); }
+    catch(error) { if(epoch === authEpoch || !session) status(error.message,true); }
+    finally { button.disabled = false; }
+  });
+}
+function action(text, handle) {
+  const button = document.createElement("button");
+  button.textContent = text;
+  button.className = "quiet";
+  button.type = "button";
+  button.addEventListener("click",async () => {
+    const epoch = authEpoch;
+    button.disabled = true;
+    status("");
+    try { await handle(); }
+    catch(error) { if(epoch === authEpoch || !session) status(error.message,true); }
+    finally { button.disabled = false; }
+  });
+  return button;
+}
+function rows(id, values) {
+  const target = $(id);
+  target.replaceChildren();
+  for(const valuesForRow of values) {
+    const tr = target.insertRow();
+    for(const value of valuesForRow) {
+      const td = tr.insertCell();
+      if(value instanceof Node) td.append(value); else td.textContent = String(value ?? "");
+    }
+  }
+}
+function options(id, devices, reserving) {
+  const select = $(id), selected = select.value;
+  select.replaceChildren();
+  for(const item of devices) {
+    const option = new Option(item.name + (item.enabled ? "" : "（停用）"),item.id);
+    option.disabled = reserving && !item.enabled;
+    select.add(option);
+  }
+  if([...select.options].some(option => option.value === selected && !option.disabled)) select.value = selected;
+}
+async function refresh() {
+  const epoch = authEpoch;
+  const [devices, bookings, tickets, agent] = await Promise.all(["/devices","/bookings","/tickets","/agent/status"].map(x => api(x)));
+  if(epoch !== authEpoch || !session) return;
+  const admin = session.role === "ADMIN";
+  const name = id => devices.find(device => device.id === id)?.name || ("设备 #" + id);
+  options("booking-device",devices,true);
+  options("ticket-device",devices,false);
+  $("booking-label").textContent = admin ? "全部预约" : "我的预约";
+  $("agent-status").textContent = agent.configured ? "可查询设备、空闲时段与本人预约。" : "预约助手尚未配置，可以使用设备预约和知识问答。";
+  rows("booking-list",bookings.map(b => [name(b.device_id),b.start_at.replace("T"," "),b.end_at.replace("T"," "),labels[b.status],
+    b.status === "CONFIRMED" ? action("取消",async () => { await api("/bookings/"+b.id+"/cancel",{version:b.version}); await refresh(); }) : ""]));
+  rows("ticket-list",tickets.map(t => {
+    const controls = document.createElement("div");
+    controls.append(action("事件",async () => {
+      const events = await api("/tickets/"+t.id+"/events");
+      if(epoch !== authEpoch) return;
+      $("timeline").textContent = events.map(e => (e.createdAt || "") + "  " + (labels[e.fromStatus] || "新建") + " → " + labels[e.toStatus] + "  " + (e.note || "")).join("\n");
+      $("timeline").hidden = false;
+    }));
+    const step = next[t.status];
+    if(step && (admin || step[0] === "CLOSED")) {
+      controls.append(action(step[1],async () => {
+        const note = window.prompt("流转说明（可留空）",""); 
+        if(note === null) return;
+        await api("/tickets/"+t.id+"/transition",{status:step[0],version:t.version,note});
+        await refresh();
+      }));
+    }
+    return [name(t.device_id),t.title,labels[t.status],controls];
+  }));
+  if(admin) rows("device-list",devices.map(device => {
+    const input = document.createElement("input");
+    input.value = device.name; input.maxLength = 100; input.setAttribute("aria-label","设备名称 "+device.id);
+    const buttons = document.createElement("div");
+    buttons.append(action("保存名称",async () => {
+      await api("/devices/"+device.id+"/update",{name:input.value}); await refresh();
+    }),action(device.enabled ? "停用" : "启用",async () => {
+      await api("/devices/"+device.id+"/status",{enabled:!device.enabled}); await refresh();
+    }));
+    return [device.id,input,device.enabled ? "已启用" : "已停用",buttons];
+  }));
+}
+function seconds(value) { return value.length === 16 ? value + ":00" : value; }
+bindForm("login-form",async () => {
+  session = await api("/login",{username:$("username").value,password:$("password").value});
+  authEpoch++;
+  $("identity").textContent = session.username + (session.role === "ADMIN" ? " · 管理员" : "");
+  $("admin-nav").hidden = session.role !== "ADMIN";
+  $("password").value = "";
+  $("workspace").hidden = $("logout").hidden = false;
+  $("login-card").hidden = true;
+  show("bookings");
+  await refresh();
+});
+$("logout").addEventListener("click",async () => {
+  try { await api("/logout",{}); reset(); status(""); }
+  catch(error) { status(error.message,true); }
+});
+bindForm("book-form",async () => {
+  await api("/bookings",{deviceId:Number($("booking-device").value),start:seconds($("start").value),end:seconds($("end").value)},
+    {"Idempotency-Key":crypto.randomUUID()});
+  status("预约已提交。"); await refresh();
+});
+bindForm("ticket-form",async () => {
+  await api("/tickets",{deviceId:Number($("ticket-device").value),title:$("ticket-title").value,description:$("ticket-description").value});
+  $("ticket-title").value = $("ticket-description").value = ""; await refresh();
+});
+bindForm("device-form",async () => {
+  await api("/devices",{name:$("device-name").value}); $("device-name").value = ""; await refresh();
+});
+bindForm("knowledge-form",async () => {
+  const epoch = authEpoch;
+  const data = await api("/knowledge/ask",{question:$("question").value});
+  if(epoch !== authEpoch) return;
+  $("knowledge-output").textContent = [data.answer,data.notice,
+    ...data.sources.map(source => "[" + source.id + "] " + source.title)].filter(Boolean).join("\n");
+  $("knowledge-output").hidden = false;
+});
+$("clear-chat").addEventListener("click",clearChat);
+function appendChat(speaker,text) {
+  const line = document.createElement("div"); line.className = "chat-line";
+  line.textContent = speaker + "\n" + text; $("chat-history").append(line);
+}
+bindForm("chat-form",async () => {
+  const message = $("message").value;
+  const epoch = agentEpoch;
+  appendChat("你",message);
+  $("message").value = "";
+  const answer = await api("/agent/chat",{message,history:history.slice(-6)});
+  if(epoch !== agentEpoch) return;
+  appendChat("助手",answer.answer);
+  if(answer.tools.length) {
+    const details = document.createElement("details"), summary = document.createElement("summary"), pre = document.createElement("pre");
+    summary.textContent = "本次工具结果"; pre.textContent = JSON.stringify(answer.tools,null,2);
+    details.append(summary,pre); $("chat-history").append(details);
+  }
+  if(answer.mode === "AGENT"){
+    history.push({role:"user",content:message},{role:"assistant",content:answer.answer.slice(0,4000)});
+    history = history.slice(-6);
+  }
+});
+</script>
+</body>
+</html>

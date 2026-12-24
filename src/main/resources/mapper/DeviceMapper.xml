@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.labdesk.mapper.DeviceMapper">
+
+  <select id="findAll" resultType="dev.labdesk.entity.Device">
+    SELECT id, name, enabled FROM device ORDER BY id
+  </select>
+  <select id="findById" resultType="dev.labdesk.entity.Device">
+    SELECT id, name, enabled FROM device WHERE id = #{id}
+  </select>
+  <select id="findByIdForUpdate" resultType="dev.labdesk.entity.Device">
+    SELECT id, name, enabled FROM device WHERE id = #{id} FOR UPDATE
+  </select>
+  <insert id="insert" useGeneratedKeys="true" keyProperty="generated.id">
+    INSERT INTO device (name) VALUES (#{name})
+  </insert>
+  <update id="rename">UPDATE device SET name = #{name} WHERE id = #{id}</update>
+  <update id="updateEnabled">UPDATE device SET enabled = #{enabled} WHERE id = #{id}</update>
+  <insert id="seed">
+    INSERT IGNORE INTO device (id, name, enabled) VALUES (#{row.id}, #{row.name}, #{row.enabled})
+  </insert>
+</mapper>

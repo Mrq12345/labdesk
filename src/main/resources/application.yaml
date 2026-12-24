@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: labdesk
+  config:
+    import: optional:file:./application-local.yaml
+  datasource:
+    url: ${LAB_DB_URL:jdbc:mysql://127.0.0.1:3307/labdesk?connectionTimeZone=Asia/Shanghai}
+    username: ${LAB_DB_USER:labdesk}
+    password: ${LAB_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 8
+      minimum-idle: 1
+  sql:
+    init:
+      mode: always
+  data:
+    redis:
+      host: ${LAB_REDIS_HOST:127.0.0.1}
+      port: ${LAB_REDIS_PORT:6379}
+      connect-timeout: 1s
+      timeout: 1s
+server:
+  address: 127.0.0.1
+  port: ${LAB_PORT:18080}
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+lab:
+  cache:
+    devices:
+      ttl-seconds: ${LAB_DEVICE_CACHE_TTL_SECONDS:300}
+      key-prefix: "labdesk:cache:{devices}"
+  demo:
+    enabled: ${LAB_DEMO_ENABLED:true}
+    password: ${LAB_DEMO_PASSWORD:labdesk-demo}
+  agent:
+    key: ${DASHSCOPE_API_KEY:}
+    base-url: ${LAB_AGENT_BASE_URL:https://dashscope.aliyuncs.com}
+    model: ${LAB_AGENT_MODEL:qwen-plus}
+  ai:
+    key: ${LAB_AI_KEY:}
+    endpoint: ${LAB_AI_ENDPOINT:https://api.deepseek.com/chat/completions}
+    model: ${LAB_AI_MODEL:deepseek-flash}

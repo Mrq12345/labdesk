@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.labdesk.mapper.KnowledgeMapper">
+
+  <select id="findAll" resultType="dev.labdesk.entity.Knowledge">
+    SELECT id, title, keywords, content FROM knowledge ORDER BY id
+  </select>
+  <insert id="seed">
+    INSERT IGNORE INTO knowledge (id, title, keywords, content)
+    VALUES (#{row.id}, #{row.title}, #{row.keywords}, #{row.content})
+  </insert>
+</mapper>

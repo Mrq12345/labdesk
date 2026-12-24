@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.labdesk.mapper.BookingMapper">
+
+  <sql id="columns">id, user_id, device_id, start_at, end_at, status, version, request_key, created_at</sql>
+  <select id="findById" resultType="dev.labdesk.entity.Booking">
+    SELECT <include refid="columns"/> FROM booking WHERE id = #{id}
+  </select>
+  <select id="findByRequest" resultType="dev.labdesk.entity.Booking">
+    SELECT <include refid="columns"/> FROM booking WHERE user_id = #{userId} AND request_key = #{key}
+  </select>
+  <select id="countOverlaps" resultType="long">
+    SELECT COUNT(*) FROM booking
+    WHERE device_id = #{deviceId} AND status = 'CONFIRMED'
+      AND start_at &lt; #{end} AND end_at &gt; #{start}
+  </select>
+  <insert id="insert" useGeneratedKeys="true" keyProperty="generated.id">
+    INSERT INTO booking (user_id, device_id, start_at, end_at, request_key)
+    VALUES (#{userId}, #{deviceId}, #{start}, #{end}, #{key})
+  </insert>
+  <select id="list" resultType="dev.labdesk.entity.Booking">
+    SELECT <include refid="columns"/> FROM booking
+    <if test="userId != null">WHERE user_id = #{userId}</if>
+    ORDER BY id DESC LIMIT 100
+  </select>
+  <update id="cancel">
+    UPDATE booking SET status = 'CANCELLED', version = version + 1
+    WHERE id = #{id} AND version = #{version} AND status = 'CONFIRMED'
+  </update>
+  <select id="findOccupiedSlots" resultType="dev.labdesk.vo.Answers$Slot">
+    SELECT start_at, end_at FROM booking
+    WHERE device_id = #{deviceId} AND status = 'CONFIRMED'
+      AND start_at &lt; #{end} AND end_at &gt; #{start}
+    ORDER BY start_at, end_at
+  </select>
+  <select id="findOwnInRange" resultType="dev.labdesk.entity.Booking">
+    SELECT <include refid="columns"/> FROM booking WHERE user_id = #{userId}
+    <if test="start != null">AND start_at &lt; #{end} AND end_at &gt; #{start}</if>
+    ORDER BY id DESC LIMIT 101
+  </select>
+</mapper>
