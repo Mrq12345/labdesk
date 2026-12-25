@@ -18,7 +18,7 @@
 
 <br/>
 
-[面试官导览](#-面试官-3-分钟核心源码导览) · [核心亮点](#-核心工程亮点) · [架构与流程](#-系统架构与核心流程) · [界面预览](#-界面预览) · [验证结果](#-并发与功能验证) · [API 概览](#-核心-api-概览) · [快速启动](#-本地快速启动与测试)
+[源码导览](#核心源码导览) · [核心亮点](#核心工程亮点) · [架构与流程](#系统架构与核心流程) · [界面预览](#界面预览) · [验证结果](#并发与功能验证) · [API 概览](#核心-api-概览) · [快速启动](#本地快速启动与测试)
 
 <br/>
 
@@ -29,9 +29,9 @@
 ---
 
 > [!IMPORTANT]
-> ### 面试官 3 分钟核心源码导览
+> ### 核心源码导览
 >
-> | 考察维度 | 工程实现要点 | 核心源码入口 |
+> | 核心模块 | 工程实现要点 | 核心源码入口 |
 > | :--- | :--- | :--- |
 > | **并发预约与幂等防重** | 设备行锁 `FOR UPDATE`、半开区间 `[start, end)` 重叠检查、`(user_id, request_key)` 联合唯一键幂等 | [`BookingServiceImpl.java`](src/main/java/dev/labdesk/service/impl/BookingServiceImpl.java)<br/>[`BookingMapper.xml`](src/main/resources/mapper/BookingMapper.xml) |
 > | **工单状态机与审计留痕** | 静态状态转移表、角色与归属校验、`version + status` 乐观锁、状态变更与 `ticket_event` 同事务 | [`TicketServiceImpl.java`](src/main/java/dev/labdesk/service/impl/TicketServiceImpl.java)<br/>[`schema.sql`](src/main/resources/schema.sql) |
