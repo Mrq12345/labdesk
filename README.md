@@ -8,6 +8,8 @@
 
 <br/>
 
+![Vue 3](https://img.shields.io/badge/Vue-3.5-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white)
 ![Java 17](https://img.shields.io/badge/Java-17-007396?style=flat-square&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.15-6DB33F?style=flat-square&logo=springboot&logoColor=white)
 ![MyBatis](https://img.shields.io/badge/MyBatis-3.0.5-CC2927?style=flat-square)
@@ -111,24 +113,26 @@ sequenceDiagram
 
 ## 界面预览
 
-> 本地真实启动截图（演示账号与设备数据）。
+> 基于 **Vue 3 + Vite** 构建的多视图运营台（全新隔离 MySQL/Redis 实跑截图，演示设备与预约数据）。
 
 <table>
   <tr>
-    <th align="center" width="50%">设备预约模块（按设备与时间段预约、状态操作）</th>
-    <th align="center" width="50%">故障工单与事件审计流水（状态流转与时间线）</th>
+    <th align="center" width="50%">设备预约看板（08:00–22:00 实时占用条与幂等预约台）</th>
+    <th align="center" width="50%">故障工单台（主从双栏、五阶段状态机与审计时间线）</th>
   </tr>
   <tr>
-    <td align="center"><img src="docs/images/labdesk-bookings.png" alt="LabDesk 设备预约" width="100%"/></td>
-    <td align="center"><img src="docs/images/labdesk-tickets.png" alt="LabDesk 故障工单" width="100%"/></td>
+    <td align="center"><img src="docs/images/labdesk-bookings.png" alt="LabDesk 设备预约看板" width="100%"/></td>
+    <td align="center"><img src="docs/images/labdesk-tickets.png" alt="LabDesk 故障工单台" width="100%"/></td>
+  </tr>
+  <tr>
+    <th align="center" width="50%">AI 预约助手（只读工具调用卡片与右侧护栏面板）</th>
+    <th align="center" width="50%">设备与缓存管理（Redis Lua 代际横幅与硬件卡片网格）</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/labdesk-agent.png" alt="LabDesk AI 预约助手" width="100%"/></td>
+    <td align="center"><img src="docs/images/labdesk-devices.png" alt="LabDesk 设备与缓存管理" width="100%"/></td>
   </tr>
 </table>
-
-<details>
-<summary><b>展开查看管理员设备管理界面</b></summary>
-<br/>
-<p align="center"><img src="docs/images/labdesk-devices.png" alt="LabDesk 设备管理" width="90%"/></p>
-</details>
 
 ---
 
@@ -173,6 +177,8 @@ sequenceDiagram
 
 ```text
 labdesk/
+├── frontend/                          # Vue 3 + Vite 多视图 SPA（构建输出至 src/main/resources/static/）
+│   └── src/components/                # LoginView · BookingBoardView · TicketSplitView · AgentCopilotView · DeviceAdminView
 ├── pom.xml
 ├── build.ps1                          # Maven 构建与测试脚本
 ├── start.ps1 / stop.ps1               # Windows 本地启动/停止脚本（支持环境变量）
